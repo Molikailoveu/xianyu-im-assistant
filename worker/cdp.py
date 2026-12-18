@@ -1,6 +1,6 @@
 """极简 Chrome DevTools Protocol 客户端。
 
-依赖：Python 3.10+、websockets（本机已安装）。不依赖 Playwright。
+依赖：Python 3.11+、websockets（本机已安装）。不依赖 Playwright。
 Chrome 以 --remote-debugging-port=0 启动，端口与浏览器路径从
 <user-data-dir>/DevToolsActivePort 读取；复用同一 profile 的已启动实例。
 """
