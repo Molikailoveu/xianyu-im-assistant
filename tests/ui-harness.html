@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>闲鱼私信助手 UI Harness</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --dsw-alias-bg-base:#ffffff;
+      --dsw-alias-bg-layer-1:#f7f8fa;
+      --dsw-alias-bg-layer-2:#eef0f3;
+      --dsw-alias-label-primary:#111827;
+      --dsw-alias-label-secondary:#6b7280;
+      --dsw-alias-border-l1:#e5e7eb;
+      --dsw-alias-border-l2:#d1d5db;
+      --dsw-alias-brand-primary:#2563eb;
+      --dsw-alias-state-success-primary:#16a34a;
+      --dsw-alias-state-warn-primary:#d97706;
+      --dsw-alias-state-error-primary:#dc2626;
+      --dsw-alias-state-idle-primary:#9ca3af;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .fake-shell { display: flex; height: 100vh; width: 100vw; }
+    .fake-sidebar {
+      width: 240px; flex-shrink: 0; border-right: 1px solid #e5e7eb;
+      background: #fafafa; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 12px;
+    }
+    .fake-sidebar__top { font-size: 13px; font-weight: 600; color: #374151; padding: 8px; }
+    .fake-sidebar__fill { color: #9ca3af; font-size: 12px; padding: 8px; line-height: 1.8; }
+    .fake-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff; }
+    .fake-main__head { height: 52px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; padding: 0 20px; font-size: 14px; color: #374151; }
+    .fake-main__body { flex: 1; padding: 28px; color: #6b7280; font-size: 14px; line-height: 1.8; }
+    .fake-main__body strong { color: #111827; }
+  </style>
+</head>
+<body>
+  <div class="fake-shell">
+    <aside class="fake-sidebar">
+      <div>
+        <div class="fake-sidebar__top">工作区</div>
+        <div class="fake-sidebar__fill">这是用于 UI 冒烟测试的模拟 DSH 页面。<br>面板数据来自本页的 mock，不会连接真实闲鱼账号。</div>
+      </div>
+      <div id="sidebar-slot"></div>
+    </aside>
+    <main class="fake-main">
+      <div class="fake-main__head">模拟 DSH 页面</div>
+      <div class="fake-main__body">
+        <strong>UI Harness</strong><br>
+        点击左下角「闲鱼私信助手」打开面板。<br>
+        此页面用于检查布局、文案与交互，不会调用真实 Worker 或模型。
+      </div>
+    </main>
+  </div>
+  <div id="overlay-slot"></div>
+
+  <script src="https://g.alicdn.com/code/lib/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://g.alicdn.com/code/lib/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script>
+    window.__harnessErrors = [];
+    window.addEventListener('error', event => {
+      window.__harnessErrors.push(String(event.message || event.error || 'error'));
+    });
+    window.addEventListener('unhandledrejection', event => {
+      window.__harnessErrors.push('unhandled: ' + String(event.reason));
+    });
+    window.__ModuleLoader__ = {
+      load(meta) { window.__plugin = meta; },
+    };
+  </script>
+  <script src="../plugin/client.js"></script>
+  <script>
+    (function () {
+      const now = Date.now();
+      const chatMessages = {
+        s1: [
+          { id: 's1m1', time: now - 180000, kind: 'text', text: '你好，台灯还在吗？', isMyMsg: false, itemId: null },
+          { id: 's1m2', time: now - 120000, kind: 'text', text: '成色怎么样？', isMyMsg: false, itemId: null },
+          { id: 's1m3', time: now - 60000, kind: 'text', text: '请问这个还能便宜一点吗？', isMyMsg: false, itemId: null },
+        ],
+        s2: [
+          { id: 's2m1', time: now - 240000, kind: 'text', text: '我要退款', isMyMsg: false, itemId: 'item-1' },
+        ],
+        s3: [
+          { id: 's3m1', time: now - 360000, kind: 'text', text: '能今天发吗？', isMyMsg: false, itemId: null },
+          { id: 's3m2', time: now - 300000, kind: 'text', text: '可以，今天发。', isMyMsg: true, itemId: null },
+          { id: 's3m3', time: now - 240000, kind: 'text', text: '好的，我拍下了', isMyMsg: true, itemId: null },
+        ],
+        s4: [
+          { id: 's4m1', time: now - 420000, kind: 'text', text: '包邮吗？', isMyMsg: false, itemId: null },
+        ],
+        s5: [
+          { id: 's5m1', time: now - 500000, kind: 'text', text: '这条先不理', isMyMsg: false, itemId: null },
+        ],
+      };
+      const state = {
+        worker: {
+          state: 'running', running: true, browser: true, loggedIn: true, error: '',
+          loginHint: '', url: 'https://www.goofish.com/im', itemCount: 10, version: '0.1.0',
+          startedAt: now - 90000, checkedAt: now, ok: true,
+        },
+        paused: false,
+        baselineDone: true,
+        settings: {
+          pollIntervalSec: 20,
+          dailySendLimit: 30,
+          defaultItemId: 'item-1',
+          autoStart: true,
+          manualKeywords: ['退款', '投诉', '微信', '线下'],
+          systemPrompt: '你是账号主。回复简短、礼貌、只使用商品资料里的事实，不承诺无法确认的优惠和发货时间。',
+          pythonPath: '',
+          chromePath: '',
+          model: { provider: 'opencode-go', model: 'deepseek-v4.1-flash' },
+        },
+        items: [
+          {
+            id: 'item-1', title: '九成新护眼台灯 宿舍学习灯 三档调光', price: 39, floorPrice: 30,
+            shippingMode: 'free', shippingFee: 0, condition: '九成新', defects: '灯罩有轻微使用痕迹',
+            shipFrom: '杭州', shipTime: '当天发货', bargaining: '最低 30 元，可小刀',
+            faq: 'Q: 能便宜吗？\nA: 最低 30 元。', notes: '只发中通', xianyuItemId: '',
+          },
+          {
+            id: 'item-2', title: '全新未拆封蓝牙耳机 降噪 长续航', price: 99, floorPrice: 88,
+            shippingMode: 'paid', shippingFee: 8, condition: '全新', defects: '无',
+            shipFrom: '杭州', shipTime: '48 小时内', bargaining: '最低 88 元，不包邮',
+            faq: 'Q: 是原装吗？\nA: 是的，全新未拆封。', notes: '', xianyuItemId: '',
+          },
+        ],
+        chats: [
+          {
+            sessionId: 's1', name: '小满', preview: '请问这个还能便宜一点吗？', timeText: '14:50', unread: 1, order: 0,
+            itemId: '', lastMessageId: 's1m3', lastMessageAt: now - 60000, lastMessageRole: 'buyer', lastMessageKind: 'text',
+            draft: {
+              id: 'd1', text: '还在的，最低 30 元，可以的话我改价。', status: 'pending_review',
+              sourceMessageId: 's1m3', generatedAt: now - 20000, model: 'opencode-go/deepseek-v4.1-flash', error: '',
+            },
+            attention: null, generating: false, updatedAt: now,
+          },
+          {
+            sessionId: 's2', name: '阿哲', preview: '我要退款', timeText: '14:32', unread: 1, order: 1,
+            itemId: 'item-1', lastMessageId: 's2m1', lastMessageAt: now - 240000, lastMessageRole: 'buyer', lastMessageKind: 'text',
+            draft: null, attention: { type: 'keyword', reason: '消息包含人工转接词：退款' }, generating: false, updatedAt: now,
+          },
+          {
+            sessionId: 's3', name: 'Luna', preview: '好的，我拍下了', timeText: '13:10', unread: 0, order: 2,
+            itemId: '', lastMessageId: 's3m3', lastMessageAt: now - 240000, lastMessageRole: 'me', lastMessageKind: 'text',
+            draft: {
+              id: 'd3', text: '好的，拍下后我今天安排发货。', status: 'sent',
+              sourceMessageId: 's3m1', generatedAt: now - 500000, model: 'opencode-go/deepseek-v4.1-flash', error: '',
+            },
+            attention: null, generating: false, updatedAt: now,
+          },
+          {
+            sessionId: 's4', name: '新买家', preview: '包邮吗？', timeText: '12:05', unread: 2, order: 3,
+            itemId: '', lastMessageId: 's4m1', lastMessageAt: now - 420000, lastMessageRole: 'buyer', lastMessageKind: 'text',
+            draft: null, attention: null, generating: false, updatedAt: now,
+          },
+          {
+            sessionId: 's5', name: '已忽略会话', preview: '这条先不理', timeText: '11:20', unread: 0, order: 4,
+            itemId: '', lastMessageId: 's5m1', lastMessageAt: now - 500000, lastMessageRole: 'buyer', lastMessageKind: 'text',
+            draft: {
+              id: 'd5', text: '这条草稿已经忽略，不应再显示。', status: 'ignored',
+              sourceMessageId: 's5m1', generatedAt: now - 500000, model: 'opencode-go/deepseek-v4.1-flash', error: '',
+            },
+            attention: null, generating: false, updatedAt: now,
+          },
+        ],
+        generating: [],
+        sendCountToday: 1,
+        lastError: '',
+        defaultSystemPrompt: '你是账号主。回复简短、礼貌、只使用商品资料里的事实，不承诺无法确认的优惠和发货时间。',
+        lastPollAt: now,
+        serverTime: now,
+      };
+      const models = {
+        groups: [
+          { id: 'opencode-go', name: 'opencode-go', models: [{ id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash' }] },
+          { id: 'openai', name: 'OpenAI', models: [{ id: 'gpt-5', name: 'GPT-5' }] },
+        ],
+        default: { provider: 'opencode-go', model: 'deepseek-v4.1-flash' },
+      };
+      window.__harness = { state, chatMessages };
+      const originalFetch = window.fetch.bind(window);
+      const json = (payload, status) => new Response(JSON.stringify(payload), {
+        status: status || 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const ok = payload => json({ ok: true, ...(payload || {}) });
+      window.fetch = async function (url, init) {
+        const raw = String(url);
+        if (!raw.startsWith('/xianyu-im/api')) return originalFetch(url, init);
+        const method = String((init && init.method) || 'GET').toUpperCase();
+        let path = raw.slice('/xianyu-im/api'.length);
+        const queryAt = path.indexOf('?');
+        if (queryAt >= 0) path = path.slice(0, queryAt);
+        const body = init && init.body ? JSON.parse(init.body) : {};
+        const parts = path.split('/').filter(Boolean);
+        const chatFor = sid => state.chats.find(chat => chat.sessionId === sid);
+
+        if (method === 'GET' && path === '/state') return ok(JSON.parse(JSON.stringify(state)));
+        if (method === 'GET' && path === '/models') return ok(models);
+        if (method === 'GET' && parts[0] === 'chats' && parts[2] === 'messages') {
+          const sid = decodeURIComponent(parts[1]);
+          return ok({ messages: chatMessages[sid] || [] });
+        }
+        if (method === 'POST' && path === '/worker/start') {
+          state.worker = { ...state.worker, state: 'running', running: true, browser: true, loggedIn: true, error: '' };
+          return ok();
+        }
+        if (method === 'POST' && path === '/worker/stop') {
+          state.worker = { ...state.worker, state: 'stopped', running: false, browser: false, loggedIn: false };
+          return ok();
+        }
+        if (method === 'POST' && path === '/worker/login') return ok();
+        if (method === 'POST' && path === '/pause') {
+          state.paused = !!body.paused;
+          return ok();
+        }
+        if (method === 'POST' && parts[0] === 'chats') {
+          const sid = decodeURIComponent(parts[1]);
+          const live = chatFor(sid);
+          if (!live) return json({ ok: false, error: 'harness chat not found' }, 404);
+          if (parts[2] === 'generate') {
+            if (!live.draft || ['failed', 'stale', 'ignored'].includes(live.draft.status)) {
+              live.draft = {
+                id: 'd-' + Date.now(), status: 'pending_review',
+                text: '在的，具体可以直接发我要求，我确认后给你报价。', sourceMessageId: live.lastMessageId,
+                generatedAt: Date.now(), model: 'opencode-go/deepseek-v4.1-flash', error: '',
+              };
+            }
+            return ok({ result: { action: 'drafted' } });
+          }
+          if (parts[2] === 'send') {
+            if (!live.draft || live.draft.status !== 'pending_review') return json({ ok: false, error: '草稿已过期或已处理' }, 400);
+            const message = { id: 'sent-' + Date.now(), time: Date.now(), kind: 'text', text: body.text, isMyMsg: true, itemId: null };
+            chatMessages[sid] = [...(chatMessages[sid] || []), message];
+            live.lastMessageId = message.id;
+            live.lastMessageAt = message.time;
+            live.lastMessageRole = 'me';
+            live.preview = body.text;
+            live.unread = 0;
+            live.draft = { ...live.draft, status: 'sent', text: body.text };
+            return ok();
+          }
+          if (parts[2] === 'ignore') {
+            if (live.draft) live.draft = { ...live.draft, status: 'ignored' };
+            return ok();
+          }
+          if (parts[2] === 'item') {
+            live.itemId = body.itemId || '';
+            return ok();
+          }
+        }
+        if (method === 'POST' && path === '/items/save') {
+          const item = body.item || {};
+          if (item.id) {
+            const index = state.items.findIndex(existing => existing.id === item.id);
+            if (index >= 0) state.items[index] = item;
+          } else {
+            state.items.push({ ...item, id: 'item-' + Date.now() });
+          }
+          return ok();
+        }
+        if (method === 'POST' && path === '/items/delete') {
+          state.items = state.items.filter(item => item.id !== body.id);
+          return ok();
+        }
+        if (method === 'POST' && path === '/settings') {
+          state.settings = { ...state.settings, ...(body.settings || {}) };
+          return ok();
+        }
+        return json({ ok: false, error: 'harness: not found ' + method + ' ' + path }, 404);
+      };
+
+      try {
+        if (!window.__plugin) throw new Error('client plugin did not register');
+        const React = window.React;
+        const ReactDOM = window.ReactDOM;
+        const captured = {};
+        const localeListeners = new Set();
+        const ctx = {
+          locale: {
+            subscribe(callback) { localeListeners.add(callback); return () => localeListeners.delete(callback); },
+            getLocale() { return { active: 'zh' }; },
+          },
+          slots: {
+            inject(name, fn) { return fn(); },
+            register(def, render) { captured[def.name] = render; return () => { delete captured[def.name]; }; },
+          },
+        };
+        const mod = window.__plugin.factory(name => {
+          if (name === 'react') return React;
+          throw new Error('unexpected require: ' + name);
+        });
+        mod.apply(ctx);
+        ReactDOM.createRoot(document.getElementById('sidebar-slot')).render(
+          React.createElement(captured['sidebar.footer.action'], { ctx, wide: true }),
+        );
+        ReactDOM.createRoot(document.getElementById('overlay-slot')).render(
+          React.createElement(captured['shell.overlay'], { ctx }),
+        );
+        window.__harnessReady = true;
+      } catch (err) {
+        window.__harnessErrors.push('harness init: ' + (err && err.stack || err));
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "xianyu-im-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH plugin that drafts Xianyu buyer replies from item info and sends only after human confirmation.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Molikailoveu/xianyu-im-assistant.git"
+  },
+  "homepage": "https://github.com/Molikailoveu/xianyu-im-assistant#readme",
+  "bugs": {
+    "url": "https://github.com/Molikailoveu/xianyu-im-assistant/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/core.test.mjs && node tests/service.test.mjs",
+    "test:core": "node --test tests/core.test.mjs",
+    "test:service": "node tests/service.test.mjs"
+  }
+}

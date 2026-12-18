@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Xianyu DM assistant",
+    "description": "Reads direct buyer messages from Xianyu web IM and drafts deal-guiding replies using the item details you maintain in its panel and the model configured in DSH. Nothing is sent until you confirm. Item details only feed reply drafts and are never synced or published to Xianyu. Click Xianyu DMs in the sidebar to open the panel; on first use, start the Worker and scan the QR code in the Chrome window with the Xianyu app. Only new messages after start are handled; older unread chats are not processed automatically. Images, item cards, and messages containing keywords such as refunds, complaints, or off-platform contact are handed off for manual handling. Closing the Xianyu Chrome window keeps you signed in but stops polling until you reopen it from the panel. This computer and DSH must stay running. Browser automation may trigger platform verification or limits; follow Xianyu's rules."
+  }
+}

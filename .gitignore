@@ -1,0 +1,27 @@
+# 本地凭据、登录态与历史数据（绝不提交）
+.secrets/
+data/
+.tmp/
+.env
+.env.*
+!.env.example
+
+# 运行时与测试产物
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器与 IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.claude/
+.cursor/

@@ -1,0 +1,4 @@
+- insert:
+    - id: xianyu-im-assistant
+      name: '@local/xianyu-im-assistant'
+
