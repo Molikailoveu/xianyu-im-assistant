@@ -61,7 +61,7 @@ flowchart LR
 
 - **Windows 10/11**：当前仅支持 Windows；Worker 按 Windows 常见路径查找 Chrome（内置 Edge 兜底路径），也可在设置中填写浏览器路径。
 - **DSH 桌面端**：支持本地插件的版本。
-- **Python 3.10+**：Worker 依赖 `websockets>=14`，见 [worker/requirements.txt](worker/requirements.txt)。
+- **Python 3.11+**：Worker 依赖 `websockets>=17.4`，见 [worker/requirements.txt](worker/requirements.txt)。
 - **Google Chrome**：用于打开闲鱼网页版 IM；可以用自己的闲鱼 App 扫码登录。
 - **网络**：本机能访问 `https://www.goofish.com/im` 以及 DSH 中配置的模型提供商。
 - **Node.js 20+**：仅运行自动化测试和语法检查时需要，不是运行时依赖。
@@ -75,13 +75,14 @@ flowchart LR
    Set-Location xianyu-im-assistant
    ```
 
-2. 安装 Python 依赖：
+2. 安装 Python 依赖（Worker 需要 `websockets>=17.4`，请先确认实际使用的 Python 不低于 3.11）：
 
    ```powershell
+   python --version
    python -m pip install -r worker/requirements.txt
    ```
 
-   如果 `python` 不在 PATH，可使用 `py -3` 或虚拟环境，并在下一步的插件设置里填写 Python 路径。也可以在启动 DSH 前设置环境变量 `XIANYU_PYTHON`。
+   如果 `python` 不在 PATH 或版本低于 3.11，可使用 `py -3.11` 或虚拟环境，并确保实际运行 Worker 的 Python >= 3.11，再在下一步的插件设置里填写该 Python 路径。也可以在启动 DSH 前设置环境变量 `XIANYU_PYTHON`。
 
 3. 打开 DSH 的插件页，选择添加本地插件，指向本仓库的 `plugin/` 目录并启用。**请保留仓库目录结构**：插件会从 `plugin/` 的上一级查找 `worker/`，不要把 `plugin/` 单独复制到别处。
 
@@ -142,7 +143,7 @@ flowchart LR
 - 自动轮询只看当前渲染在列表顶部的会话，历史未读不会自动补处理；旧会话可在面板手动打开并滚动查找。
 - 发送成功的依据是发送方页面出现新的本人消息且 ID、文本匹配；无法确认时会标记失败并要求人工核对，不代表对方一定已收到或已读。
 - 模型生成的内容可能不准确或不符合预期，发送前请自行核对；提示词约束不能替代人工判断。
-- 只支持 Windows；当前需要本机 Chrome、Python 3.10+ 与 DSH 常驻运行。
+- 只支持 Windows；当前需要本机 Chrome、Python 3.11+ 与 DSH 常驻运行。
 - 残余风险与验收范围：Chrome 窗口关闭场景已现场演练；Worker 被杀、登录失效、页面改版、重复点击等场景尚未逐一现场触发，详见 [验收记录](docs/验收记录-20261215.md)。
 
 ## 开发与测试
@@ -176,7 +177,7 @@ node --check plugin/client.js
 
   截图输出到 `.tmp/ui-harness/`，不进 git。
 - `scripts/probe_m0*.py` 是早期的 M0 探针脚本，会读取或写入真实页面/会话数据，普通用户不需要运行；如运行，请仅在本人账号的测试会话中进行，并确保产物留在被忽略的 `data/` 中。
-- 仓库提供 GitHub Actions CI 配置（[.github/workflows/ci.yml](.github/workflows/ci.yml)），在 `ubuntu-latest` 上运行上述两组 Node 测试、语法检查和 Python 编译检查；不代表已经在你的 GitHub 仓库上运行过。
+- 仓库提供 GitHub Actions CI 配置（[.github/workflows/ci.yml](.github/workflows/ci.yml)）：在 `ubuntu-latest` 上运行 Node 测试和插件入口语法检查；Python 侧使用 3.11/3.12 矩阵，先安装 Worker 依赖（`worker/requirements.txt`，即 `websockets>=17.4`），再执行 Python 编译检查。不运行需要真实 Chrome、闲鱼账号或真实模型的 UI 冒烟与收发测试。
 
 贡献流程和禁止事项见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 

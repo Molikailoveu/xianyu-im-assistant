@@ -66,7 +66,7 @@ body:
       placeholder: |
         Windows 11 23H2
         DSH: 版本号
-        Python: 3.10.x
+        Python: 3.11.x
         Chrome: 版本号
     validations:
       required: true

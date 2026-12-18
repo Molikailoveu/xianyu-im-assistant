@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的格式，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### Changed
+
+- 最低 Python 要求提升至 3.11+。
+- Worker 依赖改为 `websockets>=17.4`（见 `worker/requirements.txt`）。
+- CI 在 Python 3.11/3.12 矩阵上安装 Worker 依赖并执行编译检查，同时保留 Node 22 下的 Node 测试与插件入口语法检查。
+- README、CONTRIBUTING 与插件说明同步 Python 3.11+、`websockets>=17.4` 的环境要求。
+
 ## [0.1.0] - 2026-12-15
 
 首个版本。首版只做「AI 草稿 + 人工确认」，不自动发送，也不提供上架、改价、下架或商品同步。

@@ -16,7 +16,7 @@
 ## 开发环境
 
 - Windows 10/11（运行时当前仅支持 Windows）；
-- Python 3.10+，安装 Worker 依赖：`python -m pip install -r worker/requirements.txt`；
+- Python 3.11+，安装 Worker 依赖（`websockets>=17.4`）：`python -m pip install -r worker/requirements.txt`；
 - Node.js 20+（仅测试需要；也可使用 DSH 自带的 Electron 以 Node 模式运行）；
 - 手工联调需要 DSH 桌面端、Google Chrome 与本人闲鱼账号；
 - UI mock 冒烟需要 Chrome，并需要能访问 React CDN 的网络。
@@ -52,7 +52,7 @@ node --check plugin/client.js
 python scripts/ui_harness.py
 ```
 
-截图写入 `.tmp/ui-harness/`，不要提交。CI 配置见 `.github/workflows/ci.yml`，其中只运行 Node 测试、入口语法检查和 Python 编译检查，不运行需要真实 Chrome/网络的 UI harness。
+截图写入 `.tmp/ui-harness/`，不要提交。CI 配置见 `.github/workflows/ci.yml`：除 Node 测试、插件入口语法检查与 Python 编译检查外，CI 还会在 Python 3.11/3.12 矩阵上安装 Worker 依赖（`worker/requirements.txt`，即 `websockets>=17.4`）后再编译；不运行需要真实 Chrome、闲鱼账号或真实模型的 UI harness 与收发测试。
 
 手工联调或运行 M0 探针会用真实闲鱼登录态读取页面。请只在自己的账号和测试会话中进行，使用完清理 `data/`、`.tmp/` 中的产物，不要把这些数据带入 PR。
 

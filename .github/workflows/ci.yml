@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Node tests and Python compile
+  node:
+    name: Node 22 tests and syntax checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,10 +33,28 @@ jobs:
           node --check plugin/index.js
           node --check plugin/client.js
 
-      - name: Set up Python 3.12
+  python:
+    name: Python ${{ matrix.python-version }} worker dependencies and compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Worker dependencies
+        run: python -m pip install -r worker/requirements.txt
+
+      - name: Show installed websockets version
+        run: 'python -c "import websockets; print(websockets.__version__)"'
 
       - name: Compile Python sources
         run: python -m compileall -q worker scripts
